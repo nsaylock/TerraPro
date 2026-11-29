@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import JobCard from './JobCard.jsx';
 import ClockInModal from './ClockInModal.jsx';
+import ClockOutModal from './ClockOutModal.jsx';
 import AddTravelModal from './AddTravelModal.jsx';
 import { getUIDate } from '../utils/dateTime.js';
 import { sumHours } from '../utils/hours.js';
@@ -37,6 +38,7 @@ function Timesheet({ BASE_URL, employeeId = 276067 }) {
   const [error, setError] = useState(null);
 
   const [clockInJob, setClockInJob] = useState(null); // schedule row being clocked in to
+  const [clockOutItem, setClockOutItem] = useState(null); // { entry, job } being clocked out
   const [travelEntry, setTravelEntry] = useState(null); // timesheet entry getting travel
 
   const weekDates = useMemo(() => getWeekDates(seek), [seek]);
@@ -106,6 +108,9 @@ function Timesheet({ BASE_URL, employeeId = 276067 }) {
   }, [itemsByDate]);
 
   const handleClockedIn = (entry) => setTimesheet((prev) => [...prev, entry]);
+  // Clocking out updates an entry that's already in the list
+  const handleClockedOut = (updated) =>
+    setTimesheet((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
 
   const handleTravelSaved = (updated) =>
     setTimesheet((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
@@ -143,6 +148,7 @@ function Timesheet({ BASE_URL, employeeId = 276067 }) {
             items={itemsByDate[date] ?? []}
             date={date}
             onClockIn={setClockInJob}
+            onClockOut={(entry, job) => setClockOutItem({ entry, job })}
             onAddTravel={setTravelEntry}
             onDelete={handleDelete}
           />
@@ -153,6 +159,13 @@ function Timesheet({ BASE_URL, employeeId = 276067 }) {
         BASE_URL={BASE_URL}
         onClockedIn={handleClockedIn}
         onClose={() => setClockInJob(null)}
+      />
+      <ClockOutModal
+        entry={clockOutItem?.entry ?? null}
+        job={clockOutItem?.job ?? null}
+        BASE_URL={BASE_URL}
+        onClockedOut={handleClockedOut}
+        onClose={() => setClockOutItem(null)}
       />
       <AddTravelModal
         entry={travelEntry}

@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import '../css/Modal.css';
 
 function Modal({ isOpen, onClose, children }) {
   // Close on Escape while the modal is open

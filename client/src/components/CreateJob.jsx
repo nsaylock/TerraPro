@@ -2,7 +2,6 @@ import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DateSelector from './DateSelector';
 import TimeSelector from './TimeSelector';
-import '../css/ClockIn.css';
 
 const ROLES = ['Concrete Testing', 'Rebar Inspection', 'Soils Testing', 'Asphalt Testing'];
 const SAMPLE_TYPES = ['4"x8" Cylinder', '6"x12" Cylinder', 'Grout Cube'];

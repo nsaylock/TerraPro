@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import Modal from './Modal';
 import { getUIDate, getDayOfWeek, getTimeDisplay } from '../utils/dateTime';
 import { getEntryHours, sumHours } from '../utils/hours';
@@ -24,8 +23,7 @@ function TitleBar({ date, dailyHours }) {
 // One scheduled job. `job` comes from the schedule table, `entry` from the
 // timesheet table. entry is null until the employee clocks in, and job is null
 // for old entries that were created before the schedule existed.
-function JobItem({ job, entry, onClockIn, onAddTravel, onDelete }) {
-  const navigate = useNavigate();
+function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onDelete }) {
   const [travelOpen, setTravelOpen] = useState(false);
 
   const info = job ?? entry; // fields both tables share
@@ -82,7 +80,7 @@ function JobItem({ job, entry, onClockIn, onAddTravel, onDelete }) {
               type='button'
               className='ts-btn'
               style={{ background: 'var(--danger)' }}
-              onClick={() => navigate('/clock-out', { state: { id: entry.id } })}
+              onClick={() => onClockOut(entry, job)}
             >
               Clock Out
             </button>
@@ -155,7 +153,7 @@ function JobItem({ job, entry, onClockIn, onAddTravel, onDelete }) {
 }
 
 // One day: a title bar plus an item for each job. Each item is { job, entry }.
-function JobCard({ items = [], date, onClockIn, onAddTravel, onDelete }) {
+function JobCard({ items = [], date, onClockIn, onClockOut, onAddTravel, onDelete }) {
   if (items.length === 0) return (
     <div className='job-cont-trans'>
       <TitleBar date={date} />
@@ -173,6 +171,7 @@ function JobCard({ items = [], date, onClockIn, onAddTravel, onDelete }) {
           job={job}
           entry={entry}
           onClockIn={onClockIn}
+          onClockOut={onClockOut}
           onAddTravel={onAddTravel}
           onDelete={onDelete}
         />

@@ -3,7 +3,9 @@ import Modal from './Modal';
 import DateSelector from './DateSelector';
 import TimeSelector from './TimeSelector';
 import { getUIDate, getTimeDisplay } from '../utils/dateTime';
+import '../css/samples.css';
 
+const darkText = {color: 'var(--text-h'};
 const DROP_OFF_LOCATIONS = ['J8 Laboratory'];
 
 const SMALL = { fontSize: '14px' };
@@ -29,7 +31,7 @@ const formatTemp = (t) => (hasValue(t) ? `${t}°F` : null);
 // ---- The pick up form. It lives inside the Modal, which unmounts its children
 // when closed, so every pick up starts with a fresh, empty form. ----
 
-function PickUpForm({ onSubmit, submitting, error }) {
+function PickUpForm({ set, onSubmit, submitting, error }) {
   const [form, setForm] = useState({
     pickUpDate: '',
     pickUpTime: null,
@@ -64,18 +66,21 @@ function PickUpForm({ onSubmit, submitting, error }) {
   };
 
   return (
-    <div style={{ color: 'black' }}>
-      <div className='clock-in-grid'>
-        <label>Pick Up Date:</label>
+    <div className='flex-ctr col'>
+      <h2 style={darkText}>Pick Up Samples</h2>
+      <div className='clock-in-grid' style={darkText}>
+        <label>Cast Date:</label>
+        <p>{getUIDate(set.castDate)}</p>
+        <label style={darkText}>Pick Up Date:</label>
         <DateSelector pullDateString={(d) => update({ pickUpDate: d })} allowEdit={false} />
 
-        <label>Pick Up Time:</label>
+        <label style={darkText}>Pick Up Time:</label>
         <TimeSelector header='Pick Up Time' pullTimeInteger={(t) => update({ pickUpTime: t })} />
 
-        <label>Pick Up Employee:</label>
+        <label style={darkText}>Pick Up Employee:</label>
         <input type='text' value={form.pickUpEmployee} onChange={onField('pickUpEmployee')} />
 
-        <label>Drop Off Location:</label>
+        <label style={darkText}>Drop Off Location:</label>
         <select value={form.dropOffLocation} onChange={onField('dropOffLocation')}>
           <option value=''>Select</option>
           {DROP_OFF_LOCATIONS.map((loc) => (
@@ -83,7 +88,7 @@ function PickUpForm({ onSubmit, submitting, error }) {
           ))}
         </select>
 
-        <label>High Temp (°F):</label>
+        <label style={darkText}>High Temp (°F):</label>
         <input
           type='number'
           step='any'
@@ -93,7 +98,7 @@ function PickUpForm({ onSubmit, submitting, error }) {
           onChange={onField('highTemp')}
         />
 
-        <label>Low Temp (°F):</label>
+        <label style={darkText}>Low Temp (°F):</label>
         <input
           type='number'
           step='any'
@@ -104,7 +109,7 @@ function PickUpForm({ onSubmit, submitting, error }) {
         />
       </div>
 
-      {blocker && <p>{blocker}</p>}
+      {blocker && <p style={{color: 'var(--danger)'}}>{blocker}</p>}
       {error && <p style={{ color: 'crimson' }}>{error}</p>}
 
       <button
@@ -257,12 +262,14 @@ function Samples({ BASE_URL }) {
 
   return (
     <div className='samples-container'>
-      <button type='button' aria-pressed={showPickedUp} onClick={() => setShowPickedUp(true)}>
-        Picked Up
-      </button>
-      <button type='button' aria-pressed={!showPickedUp} onClick={() => setShowPickedUp(false)}>
-        Not Picked Up
-      </button>
+      <div className='samples-nav'>
+        <button type='button' aria-pressed={showPickedUp} onClick={() => setShowPickedUp(true)}>
+          Picked Up
+        </button>
+        <button type='button' aria-pressed={!showPickedUp} onClick={() => setShowPickedUp(false)}>
+          Not Picked Up
+        </button>
+      </div>
 
       {visible.length === 0 && (
         <p>{showPickedUp ? 'No samples have been picked up yet.' : 'No samples are waiting for pick up.'}</p>
@@ -274,7 +281,7 @@ function Samples({ BASE_URL }) {
 
       <Modal isOpen={target !== null} onClose={() => setTarget(null)}>
         {target && (
-          <PickUpForm onSubmit={handlePickUp} submitting={submitting} error={pickUpError} />
+          <PickUpForm set={target} onSubmit={handlePickUp} submitting={submitting} error={pickUpError} />
         )}
       </Modal>
     </div>
