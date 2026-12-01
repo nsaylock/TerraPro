@@ -29,6 +29,12 @@ app.use('/api/samples', samplesRoutes);
 app.use('/api/schedule', scheduleRoutes);
 app.use('/api/projects', projectsRoutes);
 
+// Dev-only routes (e.g. deleting a job and its timesheet entries).
+// Start the server with NODE_ENV=production to leave these out.
+if (process.env.NODE_ENV !== 'production') {
+  app.use('/api/dev', require('./routes/dev'));
+}
+
 // Health check
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 

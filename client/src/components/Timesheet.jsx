@@ -40,7 +40,6 @@ function Timesheet({ BASE_URL, employeeId = 276067 }) {
   const [clockInJob, setClockInJob] = useState(null); // schedule row being clocked in to
   const [clockOutItem, setClockOutItem] = useState(null); // { entry, job } being clocked out
   const [travelEntry, setTravelEntry] = useState(null); // timesheet entry getting travel
-  const [travelMode, setTravelMode] = useState('add');
 
   const weekDates = useMemo(() => getWeekDates(seek), [seek]);
   const start = weekDates[0];
@@ -127,6 +126,21 @@ function Timesheet({ BASE_URL, employeeId = 276067 }) {
     }
   };
 
+  // DEV ONLY: delete the scheduled job and every timesheet entry linked to it
+  const handleDevDeleteJob = async (jobId) => {
+    if (!window.confirm('DEV: Delete this job from the schedule AND its timesheet entries? This cannot be undone.')) return;
+    try {
+      const res = await fetch(`${BASE_URL}/dev/jobs/${jobId}`, { method: 'DELETE' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Server returned ${res.status}`);
+      setSchedule((prev) => prev.filter((j) => j.id !== jobId));
+      setTimesheet((prev) => prev.filter((e) => e.scheduleId !== jobId));
+    } catch (err) {
+      console.error('Error deleting job:', err);
+      alert(`Couldn't delete the job: ${err.message}`);
+    }
+  };
+
   const loading = schedule === null || timesheet === null;
 
   return (
@@ -151,8 +165,8 @@ function Timesheet({ BASE_URL, employeeId = 276067 }) {
             onClockIn={setClockInJob}
             onClockOut={(entry, job) => setClockOutItem({ entry, job })}
             onAddTravel={setTravelEntry}
-            onTravelMode={setTravelMode}
             onDelete={handleDelete}
+            onDevDeleteJob={handleDevDeleteJob}
           />
         ))}
 
@@ -174,7 +188,6 @@ function Timesheet({ BASE_URL, employeeId = 276067 }) {
         BASE_URL={BASE_URL}
         onSaved={handleTravelSaved}
         onClose={() => setTravelEntry(null)}
-        travelMode={travelMode}
       />
     </div>
   );

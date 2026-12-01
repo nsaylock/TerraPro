@@ -43,8 +43,9 @@ const stmts = {
     totalTravelTime = ?,
     travelType = COALESCE(?, travelType)
     WHERE id = ?`),
-  // Outbound travel, added after clock in. Totals are derived here (outbound +
-  // whatever return trip exists) so clients can't send totals that disagree.
+  // Travel to and/or from the site, added any time. A trip that wasn't taken
+  // is all nulls. Totals are derived here so clients can't send totals that
+  // disagree with the trips.
   setTravel: timesheet.prepare(`UPDATE timesheet
     SET
     travelType = @travelType,
@@ -52,8 +53,12 @@ const stmts = {
     toSiteEnd = @toSiteEnd,
     milesToSite = @milesToSite,
     timeToSite = @timeToSite,
-    totalMiles = @milesToSite + COALESCE(milesFromSite, 0),
-    totalTravelTime = @timeToSite + COALESCE(timeFromSite, 0)
+    fromSiteStart = @fromSiteStart,
+    fromSiteEnd = @fromSiteEnd,
+    milesFromSite = @milesFromSite,
+    timeFromSite = @timeFromSite,
+    totalMiles = COALESCE(@milesToSite, 0) + COALESCE(@milesFromSite, 0),
+    totalTravelTime = COALESCE(@timeToSite, 0) + COALESCE(@timeFromSite, 0)
     WHERE id = @id`),
   remove: timesheet.prepare('DELETE FROM timesheet WHERE id = ?'),
 };
@@ -120,18 +125,39 @@ router.put('/:id', (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-// Add outbound travel to an entry without touching its clock out fields
-// (the PUT above would overwrite endTime with null)
+// Set the travel on an entry without touching its clock out fields
+// (the PUT above would overwrite endTime with null). Send either trip or both;
+// a trip that's left out is cleared.
+const isTrip = (start, end, miles, time) => start != null || end != null || miles != null || time != null;
+const isValidNumber = (n) => Number.isFinite(n) && n >= 0;
+
 router.patch('/:id/travel', (req, res, next) => {
   try {
-    const { travelType, toSiteStart, toSiteEnd, milesToSite, timeToSite } = req.body;
-    if (!travelType) return res.status(400).json({ error: 'Travel type is required' });
-    if (!Number.isFinite(milesToSite) || !Number.isFinite(timeToSite) || milesToSite < 0 || timeToSite < 0) {
-      return res.status(400).json({ error: 'Mileage and travel time must be non-negative numbers' });
+    const b = req.body;
+    const toSite = isTrip(b.toSiteStart, b.toSiteEnd, b.milesToSite, b.timeToSite);
+    const fromSite = isTrip(b.fromSiteStart, b.fromSiteEnd, b.milesFromSite, b.timeFromSite);
+
+    if (!toSite && !fromSite) return res.status(400).json({ error: 'Add travel to or from the site' });
+    if (!b.travelType) return res.status(400).json({ error: 'Travel type is required' });
+    if (toSite && !(isValidNumber(b.milesToSite) && isValidNumber(b.timeToSite))) {
+      return res.status(400).json({ error: 'To-site mileage and travel time must be non-negative numbers' });
     }
+    if (fromSite && !(isValidNumber(b.milesFromSite) && isValidNumber(b.timeFromSite))) {
+      return res.status(400).json({ error: 'From-site mileage and travel time must be non-negative numbers' });
+    }
+
     const id = Number(req.params.id);
     const result = stmts.setTravel.run({
-      id, travelType, toSiteStart: toSiteStart ?? null, toSiteEnd: toSiteEnd ?? null, milesToSite, timeToSite,
+      id,
+      travelType: b.travelType,
+      toSiteStart: toSite ? b.toSiteStart ?? null : null,
+      toSiteEnd: toSite ? b.toSiteEnd ?? null : null,
+      milesToSite: toSite ? b.milesToSite : null,
+      timeToSite: toSite ? b.timeToSite : null,
+      fromSiteStart: fromSite ? b.fromSiteStart ?? null : null,
+      fromSiteEnd: fromSite ? b.fromSiteEnd ?? null : null,
+      milesFromSite: fromSite ? b.milesFromSite : null,
+      timeFromSite: fromSite ? b.timeFromSite : null,
     });
     if (result.changes === 0) return res.status(404).json({ error: 'Entry not found' });
     res.json(stmts.get.get(id));

@@ -2,32 +2,61 @@ import { useState } from 'react';
 import Modal from './Modal';
 import Travel from './Travel';
 
-const toNumber = (v) => Number(v) || 0;
+const text = (v) => (v == null ? '' : String(v).trim());
+const filled = (v) => text(v) !== '';
 
-// Reuses the controlled Travel form: it reads and writes toSiteStart, toSiteEnd,
-// milesToSite, timeToSite and travelType.
-function AddTravelForm({ entry, BASE_URL, onSaved, onClose, mode }) {
+// A trip counts once any of its fields has something in it. Choosing No in
+// the Travel form clears a trip, so an empty trip means "not taken".
+function checkTrip(name, start, end, miles, time) {
+  const taken = [start, end, miles, time].some(filled);
+  if (!taken) return { taken: false };
+  if (!filled(start) || !filled(end)) return { taken, blocker: `Enter the from and to locations for travel ${name}.` };
+  if (!filled(miles) || !filled(time)) return { taken, blocker: `Enter the mileage and travel time for travel ${name}.` };
+  if (Number(miles) < 0 || Number(time) < 0) return { taken, blocker: `Travel ${name} can't be negative.` };
+  return { taken };
+}
+
+// Reuses the controlled Travel form: it reads and writes travelType plus the
+// to-site and from-site fields.
+function AddTravelForm({ entry, BASE_URL, onSaved, onClose }) {
+  // Start from whatever the entry already has, so this also edits travel
   const [values, setValues] = useState({
     travelType: entry.travelType || '',
     toSiteStart: entry.toSiteStart || '',
     toSiteEnd: entry.toSiteEnd || '',
     milesToSite: entry.milesToSite ?? '',
     timeToSite: entry.timeToSite ?? '',
+    fromSiteStart: entry.fromSiteStart || '',
+    fromSiteEnd: entry.fromSiteEnd || '',
+    milesFromSite: entry.milesFromSite ?? '',
+    timeFromSite: entry.timeFromSite ?? '',
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
   const update = (fields) => setValues((v) => ({ ...v, ...fields }));
 
-  let blocker = null;
-  if (!values.travelType) blocker = 'Choose a travel type.';
-  else if (!values.toSiteStart.trim() || !values.toSiteEnd.trim()) blocker = 'Enter the from and to locations.';
-  else if (values.milesToSite === '' || values.timeToSite === '') blocker = 'Enter the mileage and travel time.';
+  const toSite = checkTrip('to the site', values.toSiteStart, values.toSiteEnd, values.milesToSite, values.timeToSite);
+  const fromSite = checkTrip('from the site', values.fromSiteStart, values.fromSiteEnd, values.milesFromSite, values.timeFromSite);
+
+  let blocker = toSite.blocker || fromSite.blocker || null;
+  if (!blocker && !toSite.taken && !fromSite.taken) blocker = 'Add travel to the site, from the site, or both.';
+  else if (!blocker && !values.travelType) blocker = 'Choose a travel type.';
+
+  const hadTravel = Boolean(entry.travelType);
 
   const handleSave = async () => {
     if (blocker || submitting) return;
     setSubmitting(true);
     setError(null);
+
+    // A trip that wasn't taken is sent as nulls, which clears it on the server
+    const trip = (taken, start, end, miles, time) =>
+      taken
+        ? { start: text(start), end: text(end), miles: Number(miles), time: Number(time) }
+        : { start: null, end: null, miles: null, time: null };
+    const to = trip(toSite.taken, values.toSiteStart, values.toSiteEnd, values.milesToSite, values.timeToSite);
+    const from = trip(fromSite.taken, values.fromSiteStart, values.fromSiteEnd, values.milesFromSite, values.timeFromSite);
 
     try {
       const response = await fetch(`${BASE_URL}/timesheet/${entry.id}/travel`, {
@@ -35,10 +64,14 @@ function AddTravelForm({ entry, BASE_URL, onSaved, onClose, mode }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           travelType: values.travelType,
-          toSiteStart: values.toSiteStart.trim(),
-          toSiteEnd: values.toSiteEnd.trim(),
-          milesToSite: toNumber(values.milesToSite),
-          timeToSite: toNumber(values.timeToSite),
+          toSiteStart: to.start,
+          toSiteEnd: to.end,
+          milesToSite: to.miles,
+          timeToSite: to.time,
+          fromSiteStart: from.start,
+          fromSiteEnd: from.end,
+          milesFromSite: from.miles,
+          timeFromSite: from.time,
         }),
       });
       const data = await response.json().catch(() => ({}));
@@ -55,8 +88,8 @@ function AddTravelForm({ entry, BASE_URL, onSaved, onClose, mode }) {
 
   return (
     <div style={{ color: 'black' }}>
-      <h2>Add Travel</h2>
-      <Travel isOpen values={values} mode={mode} onChange={update} />
+      <h2>{hadTravel ? 'Edit Travel' : 'Add Travel'}</h2>
+      <Travel isOpen values={values} onChange={update} />
 
       {blocker && <p>{blocker}</p>}
       {error && <p style={{ color: 'crimson' }}>{error}</p>}

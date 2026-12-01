@@ -23,13 +23,16 @@ function TitleBar({ date, dailyHours }) {
 // One scheduled job. `job` comes from the schedule table, `entry` from the
 // timesheet table. entry is null until the employee clocks in, and job is null
 // for old entries that were created before the schedule existed.
-function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onTravelMode, onDelete }) {
+function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onDelete, onDevDeleteJob }) {
   const [travelOpen, setTravelOpen] = useState(false);
 
   const info = job ?? entry; // fields both tables share
   const clockedIn = entry !== null;
   const clockedOut = clockedIn && Number(entry.endTime) !== 0;
-  const hasTravel = (clockedIn || clockedOut) && Boolean(entry.travelType);
+  const hasTravel = clockedIn && Boolean(entry.travelType);
+  // A trip counts if it has a location or any mileage/time
+  const hasToSite = hasTravel && Boolean(entry.toSiteStart || entry.toSiteEnd || entry.milesToSite || entry.timeToSite);
+  const hasReturn = hasTravel && Boolean(entry.fromSiteStart || entry.fromSiteEnd || entry.milesFromSite || entry.timeFromSite);
   const hours = clockedIn ? getEntryHours(entry) : 0;
 
   return (
@@ -94,14 +97,17 @@ function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onTravelMode,
           </p>
           {hasTravel && <p>Mileage: {entry.totalMiles} mi</p>}
           {hasTravel && <p>Time: {entry.totalTravelTime} hrs</p>}
-          {(clockedIn || clockedOut) && (
-            <button type='button' className='ts-btn' onClick={() => {onAddTravel(entry), onTravelMode('add')}}>
-              Add Travel
+          {/* One button: "Add" until travel is saved, then "Edit". It stays after
+              clock out, since clockedIn is still true then. */}
+          {clockedIn && (
+            <button
+              type='button'
+              className={hasTravel ? 'ts-btn yellow' : 'ts-btn'}
+              onClick={() => onAddTravel(entry)}
+            >
+              {hasTravel ? 'Edit Travel' : 'Add Travel'}
             </button>
           )}
-          {(clockedIn || clockedOut) && hasTravel && (
-            <button type='button' className='ts-btn yellow' onClick={() => {onAddTravel(entry), onTravelMode('edit')}}
-            >Edit Travel</button>)}
           {hasTravel && (
               <button type='button' className='ts-btn' onClick={() => setTravelOpen(true)}>
                 Details
@@ -135,6 +141,18 @@ function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onTravelMode,
               Delete
             </button>
           )}
+          {/* DEV ONLY: import.meta.env.DEV is false in a production build,
+              so Vite strips this button out */}
+          {import.meta.env.DEV && job && (
+            <button
+              type='button'
+              className='ts-btn'
+              style={{ backgroundColor: 'purple', color: 'white' }}
+              onClick={() => onDevDeleteJob(job.id)}
+            >
+              Delete Job (dev)
+            </button>
+          )}
         </div>
       </div>
 
@@ -143,10 +161,35 @@ function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onTravelMode,
           <div style={{ color: 'black' }}>
             <h2>Travel Details</h2>
             <p>Type: {entry.travelType}</p>
-            {entry.toSiteStart && <p>From: {entry.toSiteStart}</p>}
-            {entry.toSiteEnd && <p>To: {entry.toSiteEnd}</p>}
-            <p>Mileage: {entry.totalMiles} mi</p>
-            <p>Time: {entry.totalTravelTime} hrs</p>
+
+            {hasToSite && (
+              <>
+                <h3>To Site</h3>
+                {entry.toSiteStart && <p>From: {entry.toSiteStart}</p>}
+                {entry.toSiteEnd && <p>To: {entry.toSiteEnd}</p>}
+                <p>Mileage: {Number(entry.milesToSite) || 0} mi</p>
+                <p>Time: {Number(entry.timeToSite) || 0} hrs</p>
+              </>
+            )}
+
+            {hasReturn && (
+              <>
+                <h3>Return Trip</h3>
+                {entry.fromSiteStart && <p>From: {entry.fromSiteStart}</p>}
+                {entry.fromSiteEnd && <p>To: {entry.fromSiteEnd}</p>}
+                <p>Mileage: {Number(entry.milesFromSite) || 0} mi</p>
+                <p>Time: {Number(entry.timeFromSite) || 0} hrs</p>
+              </>
+            )}
+
+            {/* Totals only add anything when there are two trips */}
+            {hasToSite && hasReturn && (
+              <>
+                <h3>Total</h3>
+                <p>Mileage: {entry.totalMiles} mi</p>
+                <p>Time: {entry.totalTravelTime} hrs</p>
+              </>
+            )}
             <button type='button' onClick={() => setTravelOpen(false)}>Close</button>
           </div>
         </Modal>
@@ -156,7 +199,7 @@ function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onTravelMode,
 }
 
 // One day: a title bar plus an item for each job. Each item is { job, entry }.
-function JobCard({ items = [], date, onClockIn, onClockOut, onAddTravel, onTravelMode, onDelete }) {
+function JobCard({ items = [], date, onClockIn, onClockOut, onAddTravel, onDelete, onDevDeleteJob }) {
   if (items.length === 0) return (
     <div className='job-cont-trans'>
       <TitleBar date={date} />
@@ -177,7 +220,7 @@ function JobCard({ items = [], date, onClockIn, onClockOut, onAddTravel, onTrave
           onClockOut={onClockOut}
           onAddTravel={onAddTravel}
           onDelete={onDelete}
-          onTravelMode={onTravelMode}
+          onDevDeleteJob={onDevDeleteJob}
         />
       ))}
     </div>

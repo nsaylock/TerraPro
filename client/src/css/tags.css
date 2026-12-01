@@ -2,3 +2,4 @@ body {
   background-color: var(--bg-dark);
 }
 
+.dark-text p {color: black}
