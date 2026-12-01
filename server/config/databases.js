@@ -1,6 +1,7 @@
 const Database = require('better-sqlite3');
 const path = require('path');
 const fs = require('fs');
+const { Certificate } = require('crypto');
 
 const dataDir = path.join(__dirname, '..', 'data');
 // better-sqlite3 creates the .db file but not its folder, so make sure it exists.
@@ -32,6 +33,7 @@ function addColumnIfMissing(db, table, column, type) {
 const timesheet = createDB('timesheet', 'timesheet.db');
 const samples = createDB('samples', 'samples.db');
 const schedule = createDB('schedule', 'schedule.db');
+const projects = createDB('projects', 'projects.db');
 
 // Initialize schemas
 timesheet.exec(`
@@ -103,9 +105,18 @@ schedule.exec(`
   created_at TEXT DEFAULT CURRENT_TIMESTAMP
 )`);
 
+projects.exec(`
+  CREATE TABLE IF NOT EXISTS projects (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  projectNumber TEXT,
+  projectName TEXT,
+  location TEXT,
+  client TEXT
+  )`)
+
 // Migrations for databases created before these columns existed.
 // Existing rows get NULL, which the UI shows as "—".
 // addColumnIfMissing(samples, 'samples', 'highTemp', 'REAL');
 // addColumnIfMissing(samples, 'samples', 'lowTemp', 'REAL');
 
-module.exports = { timesheet, samples, schedule };
+module.exports = { timesheet, samples, schedule, projects };

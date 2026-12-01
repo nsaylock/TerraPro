@@ -6,7 +6,7 @@ const toNumber = (v) => Number(v) || 0;
 
 // Reuses the controlled Travel form: it reads and writes toSiteStart, toSiteEnd,
 // milesToSite, timeToSite and travelType.
-function AddTravelForm({ entry, BASE_URL, onSaved, onClose }) {
+function AddTravelForm({ entry, BASE_URL, onSaved, onClose, mode }) {
   const [values, setValues] = useState({
     travelType: entry.travelType || '',
     toSiteStart: entry.toSiteStart || '',
@@ -56,7 +56,7 @@ function AddTravelForm({ entry, BASE_URL, onSaved, onClose }) {
   return (
     <div style={{ color: 'black' }}>
       <h2>Add Travel</h2>
-      <Travel isOpen values={values} onChange={update} />
+      <Travel isOpen values={values} mode={mode} onChange={update} />
 
       {blocker && <p>{blocker}</p>}
       {error && <p style={{ color: 'crimson' }}>{error}</p>}

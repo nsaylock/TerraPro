@@ -3,7 +3,7 @@ import '../css/App.css';
 // Controlled component: the parent owns the values, this just displays them
 // and reports changes. Field names match the timesheet DB columns, so the
 // "From" and "To" locations are stored as toSiteStart and toSiteEnd.
-function Travel({ isOpen, values, onChange }) {
+function Travel({ isOpen, values, travelMode, onChange }) {
   if (!isOpen) return null;
 
   const field = (name) => (e) => onChange({ [name]: e.target.value });

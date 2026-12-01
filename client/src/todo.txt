@@ -1,0 +1,16 @@
+Make a database for employees
+- employeeId, name, email
+
+Make a home page with all the controls buttons
+
+Make a database for jobs
+- Saves all job info based on job number
+- Rearrange createJob form
+
+Make it possible to create a job without assigning employee
+- Doesn't push info to timesheet until assigned
+- Move to schedule page which shows all scheduled jobs
+
+Create log in authenticator
+
+Make test user for showing off to potential empolyers

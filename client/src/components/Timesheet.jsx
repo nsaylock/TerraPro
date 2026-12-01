@@ -40,6 +40,7 @@ function Timesheet({ BASE_URL, employeeId = 276067 }) {
   const [clockInJob, setClockInJob] = useState(null); // schedule row being clocked in to
   const [clockOutItem, setClockOutItem] = useState(null); // { entry, job } being clocked out
   const [travelEntry, setTravelEntry] = useState(null); // timesheet entry getting travel
+  const [travelMode, setTravelMode] = useState('add');
 
   const weekDates = useMemo(() => getWeekDates(seek), [seek]);
   const start = weekDates[0];
@@ -150,6 +151,7 @@ function Timesheet({ BASE_URL, employeeId = 276067 }) {
             onClockIn={setClockInJob}
             onClockOut={(entry, job) => setClockOutItem({ entry, job })}
             onAddTravel={setTravelEntry}
+            onTravelMode={setTravelMode}
             onDelete={handleDelete}
           />
         ))}
@@ -172,6 +174,7 @@ function Timesheet({ BASE_URL, employeeId = 276067 }) {
         BASE_URL={BASE_URL}
         onSaved={handleTravelSaved}
         onClose={() => setTravelEntry(null)}
+        travelMode={travelMode}
       />
     </div>
   );

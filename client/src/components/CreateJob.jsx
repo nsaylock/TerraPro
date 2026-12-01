@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DateSelector from './DateSelector';
 import TimeSelector from './TimeSelector';
@@ -27,9 +27,39 @@ const INITIAL_FORM = {
 function CreateJob({ BASE_URL }) {
   const navigate = useNavigate();
   const [form, setForm] = useState(INITIAL_FORM);
+  const [projectsList, setProjectsList] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
+  // Want to get all project numbers to store in a list that can be searched
+  // When user is typing into the project number field
+  // After selecting the project number, the project name, and location will be filled with the approriate info
+  useEffect(() => {
+    const controller = new AbortController();
+    setProjectsList(null);
+    setError(null);
+
+    const allProjectsUrl = new URL(`${BASE_URL}/projects`);
+
+    Promise.all([
+      getJson(allProjectsUrl, controller.signal),
+    ])
+      .then(([projectsRows]) => {
+        setProjectsList(projectsRows);
+      })
+      .catch((err) => {
+        if (err.name !== 'AbortError') setError(err.message);
+      });
+
+    return () => controller.abort();
+  }, [BASE_URL]);
+
+
+  async function getJson(url, signal) {
+    const res = await fetch(url, { signal });
+    if (!res.ok) throw new Error(`Server returned ${res.status}`);
+    return res.json();
+  }
   // Update one or more fields at once
   const update = useCallback((fields) => {
     setForm((prev) => ({ ...prev, ...fields }));
@@ -95,12 +125,11 @@ function CreateJob({ BASE_URL }) {
 
         <label>Time Needed:</label>
         <TimeSelector header='Time Needed' pullTimeInteger={handleTimeNeeded} />
+        <label>Project #:</label>
+        <input className='white-box' type='text' value={form.projectNumber} onChange={onField('projectNumber')} />
 
         <span style={{ display: 'inline-block' }}><label>Job Name:</label></span>
         <input className='white-box' type='text' value={form.projectName} onChange={onField('projectName')} />
-
-        <label>Project #:</label>
-        <input className='white-box' type='text' value={form.projectNumber} onChange={onField('projectNumber')} />
 
         <label>Report #:</label>
         <input className='white-box' type='text' value={form.reportNumber} onChange={onField('reportNumber')} />

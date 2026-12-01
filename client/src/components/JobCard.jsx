@@ -23,13 +23,13 @@ function TitleBar({ date, dailyHours }) {
 // One scheduled job. `job` comes from the schedule table, `entry` from the
 // timesheet table. entry is null until the employee clocks in, and job is null
 // for old entries that were created before the schedule existed.
-function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onDelete }) {
+function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onTravelMode, onDelete }) {
   const [travelOpen, setTravelOpen] = useState(false);
 
   const info = job ?? entry; // fields both tables share
   const clockedIn = entry !== null;
   const clockedOut = clockedIn && Number(entry.endTime) !== 0;
-  const hasTravel = clockedIn && Boolean(entry.travelType);
+  const hasTravel = (clockedIn || clockedOut) && Boolean(entry.travelType);
   const hours = clockedIn ? getEntryHours(entry) : 0;
 
   return (
@@ -68,8 +68,7 @@ function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onDelete }) {
           {!clockedIn && (
             <button
               type='button'
-              className='ts-btn'
-              style={{ background: 'lightgreen' }}
+              className='ts-btn green'
               onClick={() => onClockIn(job)}
             >
               Clock In
@@ -91,19 +90,23 @@ function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onDelete }) {
           <h3 className='col-header'>Travel</h3>
           <p>
             {hasTravel ? entry.travelType : 'None'}
-            {hasTravel && (
-              <button type='button' className='info-btn' onClick={() => setTravelOpen(true)}>
-                Show
-              </button>
-            )}
+            
           </p>
           {hasTravel && <p>Mileage: {entry.totalMiles} mi</p>}
           {hasTravel && <p>Time: {entry.totalTravelTime} hrs</p>}
-          {clockedIn && !clockedOut && (
-            <button type='button' className='ts-btn' onClick={() => onAddTravel(entry)}>
-              {hasTravel ? 'Edit Travel' : 'Add Travel'}
+          {(clockedIn || clockedOut) && (
+            <button type='button' className='ts-btn' onClick={() => {onAddTravel(entry), onTravelMode('add')}}>
+              Add Travel
             </button>
           )}
+          {(clockedIn || clockedOut) && hasTravel && (
+            <button type='button' className='ts-btn yellow' onClick={() => {onAddTravel(entry), onTravelMode('edit')}}
+            >Edit Travel</button>)}
+          {hasTravel && (
+              <button type='button' className='ts-btn' onClick={() => setTravelOpen(true)}>
+                Details
+              </button>
+            )}
         </div>
 
         <div className='job-controls'>
@@ -117,7 +120,7 @@ function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onDelete }) {
           </button>
           <button
             type='button'
-            className='ts-btn'
+            className='ts-btn yellow'
             onClick={() => alert("Can't edit yet")}
           >
             Edit
@@ -126,7 +129,7 @@ function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onDelete }) {
             <button
               type='button'
               className='ts-btn'
-              style={{ backgroundColor: 'orange' }}
+              style={{ backgroundColor: 'black', color: 'white' }}
               onClick={() => onDelete(entry.id)}
             >
               Delete
@@ -153,7 +156,7 @@ function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onDelete }) {
 }
 
 // One day: a title bar plus an item for each job. Each item is { job, entry }.
-function JobCard({ items = [], date, onClockIn, onClockOut, onAddTravel, onDelete }) {
+function JobCard({ items = [], date, onClockIn, onClockOut, onAddTravel, onTravelMode, onDelete }) {
   if (items.length === 0) return (
     <div className='job-cont-trans'>
       <TitleBar date={date} />
@@ -174,6 +177,7 @@ function JobCard({ items = [], date, onClockIn, onClockOut, onAddTravel, onDelet
           onClockOut={onClockOut}
           onAddTravel={onAddTravel}
           onDelete={onDelete}
+          onTravelMode={onTravelMode}
         />
       ))}
     </div>

@@ -8,6 +8,7 @@ const errorHandler = require('./middleware/errorHandler');
 const timesheetRoutes = require('./routes/timesheet');
 const samplesRoutes = require('./routes/samples');
 const scheduleRoutes = require('./routes/schedule');
+const projectsRoutes = require('./routes/projects');
 
 const app = express();
 
@@ -26,6 +27,7 @@ app.use(logger);
 app.use('/api/timesheet', timesheetRoutes);
 app.use('/api/samples', samplesRoutes);
 app.use('/api/schedule', scheduleRoutes);
+app.use('/api/projects', projectsRoutes);
 
 // Health check
 app.get('/health', (req, res) => res.json({ status: 'ok' }));

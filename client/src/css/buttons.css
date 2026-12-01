@@ -49,3 +49,6 @@ button:hover {
   height: 50px;
   width: 150px;
 }
+
+.green {background-color: var(--green);}
+.yellow {background-color: var(--yellow);}
