@@ -109,22 +109,22 @@ function ClockOutForm({ entry, job, BASE_URL, onClockedOut, onClose }) {
     <div style={{ color: 'black', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
       <h2>Clock Out</h2>
       <div className='clock-in-grid'>
-        <label style={labelStyle}>Job:</label>
+        <label>Job:</label>
         <p>{entry.projectName || entry.projectNumber}</p>
-        <label style={labelStyle}>Task:</label>
+        <label >Task:</label>
         <p>{entry.task || entry.role}</p>
-        <label style={labelStyle}>Date:</label>
+        <label >Date:</label>
         <p>{getUIDate(entry.date, true)}</p>
-        <label style={labelStyle}>Start Time:</label>
+        <label >Start Time:</label>
         <p>{getTimeDisplay(Number(entry.startTime))}</p>
-        <label style={labelStyle}>End Time:</label>
+        <label >End Time:</label>
         {/* One grid cell, so the hours sit underneath the time picker */}
           <TimeSelector header='Leave Site' pullTimeInteger={setEndTime} />
-        <label style={labelStyle}>On-Site:</label> <p>{onSiteHours} {onSiteHours === 1 ? 'hr' : 'hrs'}</p>
+        <label >On-Site:</label> <p>{onSiteHours} {onSiteHours === 1 ? 'hr' : 'hrs'}</p>
 
         {isConcrete && (
           <>
-            <label style={labelStyle}>Strength Specimens?</label>
+            <label style={{textAlign: 'right'}}>Strength Specimens?</label>
             <span>
               <label>
                 <input
@@ -150,13 +150,13 @@ function ClockOutForm({ entry, job, BASE_URL, onClockedOut, onClose }) {
 
         {submitSamples && (
           <>
-            <label style={labelStyle}>Sample Type:</label>
+            <label >Sample Type:</label>
             <select className='white-box' value={sampleType} onChange={(e) => setSampleType(e.target.value)}>
               {SAMPLE_TYPES.map((type) => (
                 <option key={type} value={type}>{type}</option>
               ))}
             </select>
-            <label style={labelStyle}>Sets:</label>
+            <label >Sets:</label>
             <input
               className='white-box'
               type='number'
@@ -166,7 +166,7 @@ function ClockOutForm({ entry, job, BASE_URL, onClockedOut, onClose }) {
               value={sets}
               onChange={(e) => setSets(e.target.value)}
             />
-            <label style={labelStyle}>Set Size:</label>
+            <label >Set Size:</label>
             <input
               className='white-box'
               type='number'
@@ -176,7 +176,7 @@ function ClockOutForm({ entry, job, BASE_URL, onClockedOut, onClose }) {
               value={setSize}
               onChange={(e) => setSetSize(e.target.value)}
             />
-            <label style={labelStyle}>Storage Location:</label>
+            <label style={{textAlign: 'right'}}>Storage Location:</label>
             <input
               className='white-box'
               type='text'

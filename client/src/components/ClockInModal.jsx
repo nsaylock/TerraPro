@@ -71,7 +71,10 @@ function ClockInForm({ job, BASE_URL, onClockedIn, onClose }) {
       <button
         type='button'
         className='big-btn'
-        style={{ marginTop: '15px', opacity: startTime === null || submitting ? 0.5 : 1 }}
+        style={{ 
+          marginTop: '15px', 
+          opacity: startTime === null || submitting ? 0.5 : 1,
+         }}
         disabled={startTime === null || submitting}
         onClick={handleSubmit}
       >

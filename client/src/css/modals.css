@@ -14,6 +14,7 @@
 .modal-main {
   position: relative;
   display: flex;
+  flex-direction: column;
   background-color: white;
   padding: 2rem;
   border: 2px solid black;
@@ -63,7 +64,7 @@
 
 .clock-in-grid {
   display: grid;
-  grid-template-columns: 150px 350px;
+  grid-template-columns: 1fr 2fr;
   justify-content: center;
   row-gap: 5px;
 }

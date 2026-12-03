@@ -80,7 +80,7 @@ function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onDelete, onD
           {clockedIn && !clockedOut && (
             <button
               type='button'
-              className='ts-btn'
+              className='ts-btn btn'
               style={{ background: 'var(--danger)' }}
               onClick={() => onClockOut(entry, job)}
             >
@@ -102,14 +102,14 @@ function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onDelete, onD
           {clockedIn && (
             <button
               type='button'
-              className={hasTravel ? 'ts-btn yellow' : 'ts-btn'}
+              className={hasTravel ? 'ts-btn yellow' : 'ts-btn btn'}
               onClick={() => onAddTravel(entry)}
             >
               {hasTravel ? 'Edit Travel' : 'Add Travel'}
             </button>
           )}
           {hasTravel && (
-              <button type='button' className='ts-btn' onClick={() => setTravelOpen(true)}>
+              <button type='button' className='ts-btn btn' onClick={() => setTravelOpen(true)}>
                 Details
               </button>
             )}
@@ -118,7 +118,7 @@ function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onDelete, onD
         <div className='job-controls'>
           <button
             type='button'
-            className='ts-btn'
+            className='ts-btn btn'
             style={{ backgroundColor: 'var(--danger)' }}
             onClick={() => alert("Reports aren't available yet")}
           >
@@ -134,7 +134,7 @@ function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onDelete, onD
           {clockedIn && (
             <button
               type='button'
-              className='ts-btn'
+              className='ts-btn btn'
               style={{ backgroundColor: 'black', color: 'white' }}
               onClick={() => onDelete(entry.id)}
             >
@@ -146,7 +146,7 @@ function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onDelete, onD
           {import.meta.env.DEV && job && (
             <button
               type='button'
-              className='ts-btn'
+              className='ts-btn btn'
               style={{ backgroundColor: 'purple', color: 'white' }}
               onClick={() => onDevDeleteJob(job.id)}
             >
@@ -190,7 +190,7 @@ function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onDelete, onD
                 <p>Time: {entry.totalTravelTime} hrs</p>
               </>
             )}
-            <button type='button' onClick={() => setTravelOpen(false)}>Close</button>
+            <button type='button' className='btn' onClick={() => setTravelOpen(false)}>Close</button>
           </div>
         </Modal>
       )}

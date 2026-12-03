@@ -3,12 +3,6 @@ Make a database for employees
 
 Be able to edit time after clock-in/clock-out
 
-x Edit/Now buttons off modal screen in clock in/clock out
-x invis buttons have gray hover in time and date selectors
-x travel details button next to edit travel button
-x Save travel button and header not centered in add travel modal
-x time selector modal is all sorts of messed up
-
 Make a home page with all the controls buttons
 
 Make a database for jobs

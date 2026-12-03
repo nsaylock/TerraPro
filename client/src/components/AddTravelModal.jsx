@@ -88,7 +88,7 @@ function AddTravelForm({ entry, BASE_URL, onSaved, onClose }) {
 
   return (
     <div style={{ color: 'black' }}>
-      <h2>{hadTravel ? 'Edit Travel' : 'Add Travel'}</h2>
+      <h2 style={{marginLeft: '30%'}}>{hadTravel ? 'Edit Travel' : 'Add Travel'}</h2>
       <Travel isOpen values={values} onChange={update} />
 
       {blocker && <p>{blocker}</p>}
@@ -96,8 +96,13 @@ function AddTravelForm({ entry, BASE_URL, onSaved, onClose }) {
 
       <button
         type='button'
-        className='big-btn'
-        style={{ marginTop: '15px', opacity: blocker || submitting ? 0.5 : 1 }}
+        className='btn big-btn'
+        style={{ 
+          marginTop: '15px',
+          marginLeft: '30%',
+          opacity: blocker || submitting ? 0.5 : 1,
+          backgroundColor: 'var(--btn)'
+        }}
         disabled={Boolean(blocker) || submitting}
         onClick={handleSave}
       >

@@ -73,14 +73,15 @@ function TimeSelector({ header, pullTimeInteger, initialTime }) {
   return (
     <div className='full-width'>
       <span className='flex'>
-      <div className='flex white-box'>
-        {hour12} : {pad(minute)} {period}
+      <div className='time-enter'>
+        {hour12}:{pad(minute)} {period}
         
       </div>
-      <div className='edit-container flex'><button type='button' onClick={() => setModalOpen(true)}>
+      <div className='edit-container flex'>
+        <button type='button' className='btn' onClick={() => setModalOpen(true)}>
           Edit
         </button>
-        <button type='button' onClick={() => setTime(getNow())}>
+        <button type='button' className='btn' onClick={() => setTime(getNow())}>
           Now
         </button>
       </div>
@@ -122,11 +123,12 @@ function TimeSelector({ header, pullTimeInteger, initialTime }) {
             <h1></h1>
           )}
         </div>
-        <div style={{display: 'flex', justifyContent:'center'}}>
-          <button type='button' onClick={() => setModalOpen(false)}>
-            OK
-          </button>
-        </div>
+        <button type='button' 
+          className='btn'
+          style={{padding: '10px 5px'}}
+          onClick={() => setModalOpen(false)}>
+          OK
+        </button>
       </Modal>
     </div>
   );

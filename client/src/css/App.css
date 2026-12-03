@@ -234,6 +234,8 @@
 }
 
 .white-box {
+  display: flex;
+  flex-shrink: 2;
   background-color: white;
   color: var(--text-h);
   border: 1px solid black;

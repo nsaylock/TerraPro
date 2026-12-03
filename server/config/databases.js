@@ -108,10 +108,15 @@ schedule.exec(`
 projects.exec(`
   CREATE TABLE IF NOT EXISTS projects (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  projectNumber TEXT,
-  projectName TEXT,
+  number TEXT,
+  name TEXT,
   location TEXT,
-  client TEXT
+  client TEXT,
+  contractor TEXT,
+  gc TEXT,
+  contact TEXT,
+  email TEXT,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP
   )`)
 
 // Migrations for databases created before these columns existed.

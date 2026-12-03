@@ -7,21 +7,29 @@ const stmts = {
   get: projects.prepare('SELECT * FROM projects WHERE id = ?'),
   getByProjectNumber: projects.prepare(`
     SELECT * FROM projects
-    WHERE projectNumber = ?
+    WHERE number = ?
     ORDER BY id ASC`),
   insert: projects.prepare(`INSERT INTO projects (
-    projectNumber,
-    projectName,
+    number,
+    name,
     location,
-    client
+    client,
+    contractor,
+    gc,
+    contact,
+    email
     )
-    VALUES (?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `),
   update: projects.prepare(`UPDATE projects SET
-    projectNumber = ?,
-    projectName = ?,
+    number = ?,
+    name = ?,
     location = ?,
-    client = ?
+    client = ?,
+    contractor = ?,
+    gc = ?,
+    contact = ?,
+    email = ?
     WHERE id = ?
     `),
   remove: projects.prepare('DELETE FROM projects WHERE id = ?')
@@ -34,7 +42,7 @@ router.get('/', (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-router.get('/project/:projectNumber', (req, res) => {
+router.get('/project/:number', (req, res) => {
   const { projectNumber } = req.params;
   try {
     res.json(stmts.getByProjectNumber.all(projectNumber));
@@ -55,25 +63,37 @@ router.get('/:id', (req, res, next) => {
 router.post('/', (req,res,next) => {
   try {
     const {
-      projectNumber,
-      projectName,
+      number,
+      name,
       location,
-      client
+      client,
+      contractor,
+      gc,
+      contact,
+      email 
     } = req.body;
-    if (!date || !projectNumber) {
-      return res.status(400).json({error: 'Data and Project Number Required'});
+    if (!number) {
+      return res.status(400).json({error: 'Project Number Required'});
     }
     const entry = stmts.insert.run(
-      projectNumber,
-      projectName,
+      number,
+      name,
       location,
-      client
+      client,
+      contractor,
+      gc,
+      contact,
+      email
     );
     res.status(201).json({id: entry.lastInsertRowid,
-      projectNumber,
-      projectName,
+      number,
+      name,
       location,
-      client
+      client,
+      contractor,
+      gc,
+      contact,
+      email
     });
   } catch (err){ next(err) }
 });
@@ -81,29 +101,41 @@ router.post('/', (req,res,next) => {
 router.put('/:id', (req,res,next) => {
   try {
     const {
-      projectNumber,
-      projectName,
-      location,
-      client
-    } = req.body;
-    if (!date || !projectNumber) {
-      return res.status(400).json({error: 'Data and Project Number Required'});
-    }
-    const entry = stmts.update.run(
-      projectNumber,
-      projectName,
+      number,
+      name,
       location,
       client,
+      contractor,
+      gc,
+      contact,
+      email
+    } = req.body;
+    if (!number) {
+      return res.status(400).json({error: 'Project Number Required'});
+    }
+    const entry = stmts.update.run(
+      number,
+      name,
+      location,
+      client,
+      contractor,
+      gc,
+      contact,
+      email,
       req.params.id
     );
     if (entry.changes === 0) return res.status(404).json({error: 'Entry not found 21eso82'});
 
     res.json({
       id: Number(req.params.id),
-      projectNumber,
-      projectName,
+      number,
+      name,
       location,
-      client
+      client,
+      contractor,
+      gc,
+      contact,
+      email
     });
   } catch (err){ next(err) }
 });

@@ -162,7 +162,8 @@ function ClockIn({ BASE_URL }) {
 
       {error && <p style={{ color: 'crimson' }}>{error}</p>}
 
-      <button type='button' onClick={handleSubmit} disabled={submitting}>
+      <button type='button' className='btn'
+        onClick={handleSubmit} disabled={submitting}>
         {submitting ? 'Saving...' : 'Submit'}
       </button>
     </div>

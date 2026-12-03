@@ -7,6 +7,21 @@
   align-items: center;
 }
 
+.time-enter {
+  display: flex;
+  flex-shrink: 2;
+  background-color: white;
+  color: var(--text-h);
+  border: 1px solid black;
+  padding: 0 25px 0 5px;
+  border-radius: 5px;
+  justify-self: start;
+}
+
+.edit-container {
+  display: flex;
+  flex-shrink: 1;
+}
 .edit-container > * {
   margin: 0 0 0 8px;
 }

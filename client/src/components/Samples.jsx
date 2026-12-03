@@ -114,7 +114,7 @@ function PickUpForm({ set, onSubmit, submitting, error }) {
 
       <button
         type='button'
-        className='big-btn'
+        className='big-btn btn'
         style={{ marginTop: '15px', opacity: blocker || submitting ? 0.5 : 1 }}
         disabled={Boolean(blocker) || submitting}
         onClick={handleSubmit}
@@ -263,10 +263,10 @@ function Samples({ BASE_URL }) {
   return (
     <div className='samples-container'>
       <div className='samples-nav'>
-        <button type='button' aria-pressed={showPickedUp} onClick={() => setShowPickedUp(true)}>
+        <button type='button' className='btn' aria-pressed={showPickedUp} onClick={() => setShowPickedUp(true)}>
           Picked Up
         </button>
-        <button type='button' aria-pressed={!showPickedUp} onClick={() => setShowPickedUp(false)}>
+        <button type='button' className='btn' aria-pressed={!showPickedUp} onClick={() => setShowPickedUp(false)}>
           Not Picked Up
         </button>
       </div>

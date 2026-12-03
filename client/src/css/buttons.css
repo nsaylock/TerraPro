@@ -3,13 +3,20 @@ button {
   border-radius: 15px;
   border-width: 1px;
   border: none;
-  color: var(--text-h);
-  background: var(--btn);
-  transition: background 0.2s ease;
 }
 
-button:hover {
-  background: var(--btn-h);
+.btn {
+  color: var(--text-h);
+  background-color: var(--btn);
+  transition: background-color 300ms ease;
+}
+
+.btn:hover {
+  background-color: var(--btn-h);
+}
+
+.btn:disabled {
+  background-color: gray;
 }
 
 .nav-link-btns {
@@ -19,6 +26,11 @@ button:hover {
 
 .nav-link-btns > * {
   margin-left: 10px;
+}
+
+.ts-btn {
+  font-size: 12px;
+  margin-top: 3px;
 }
 
 .info-btn {
@@ -44,11 +56,21 @@ button:hover {
 
 .big-btn {
   color: black;
+  background-color: var(--accent);
   font-size: 18px;
   padding: 5px 20px;
   height: 50px;
   width: 150px;
 }
 
-.green {background-color: var(--green);}
-.yellow {background-color: var(--yellow);}
+.green {
+  background-color: var(--green);
+  transition: background-color 300ms ease-in-out;
+}
+.green:hover{background-color: var(--green-h);}
+
+.yellow {
+  background-color: var(--yellow);
+  transition: background-color 300ms ease-in-out;
+}
+.yellow:hover {background-color: var(--yellow-h);}

@@ -146,12 +146,12 @@ function Timesheet({ BASE_URL, employeeId = 276067 }) {
   return (
     <div className='ts-main'>
       <nav className='ts-seek'>
-        <button onClick={() => setSeek((s) => s - 1)}>Previous</button>
-        <button onClick={() => setSeek(0)}>Current</button>
-        <button onClick={() => setSeek((s) => s + 1)}>Next</button>
+        <button className='btn' onClick={() => setSeek((s) => s - 1)}>Previous</button>
+        <button className='btn' onClick={() => setSeek(0)}>Current</button>
+        <button className='btn' onClick={() => setSeek((s) => s + 1)}>Next</button>
       </nav>
-      <h3 style={{ color: 'var(--text)' }}>{getUIDate(start)} - {getUIDate(end)}</h3>
-      <h3 style={{ color: 'var(--text)' }}>Total Hours: {weeklyHours}</h3>
+      <h3 style={{ color: 'var(--text)', margin:'10px' }}>{getUIDate(start)} - {getUIDate(end)}</h3>
+        <h3 className='ts-ttl-hrs'>Total Hours: {weeklyHours}</h3>
 
       {error && <p>Error: {error}</p>}
       {loading && !error && <p>Loading...</p>}

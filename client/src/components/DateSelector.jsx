@@ -65,10 +65,11 @@ function DateSelector({ pullDateString, allowEdit }) {
       </div>
       {allowEdit && (
           <div className='edit-container'>
-            <button type='button' onClick={() => setModalOpen(true)}>
+            <button type='button' className='btn'
+              onClick={() => setModalOpen(true)}>
               Edit
             </button>
-            <button type='button' onClick={() => setDate(getToday())}>
+            <button type='button' className='btn' onClick={() => setDate(getToday())}>
               Today
             </button>
           </div>
