@@ -93,16 +93,17 @@ function YesNo({ name, value, onChange, yesLabel = 'Yes', noLabel = 'No' }) {
   );
 }
 
-function Travel({ isOpen, values, onChange }) {
+function Travel({ isOpen, values, sameDayTravel, onChange }) {
   // Hooks must run on every render, so they come before the early return.
   // Each section starts open if the entry already has data for it.
   const [toSiteOpen, setToSiteOpen] = useState(
-    () => hasAny(values, TO_FIELDS) || !hasAny(values, FROM_FIELDS)
+    () => (hasAny(values, TO_FIELDS) || !hasAny(values, FROM_FIELDS) && !sameDayTravel)
   );
   const [fromSiteOpen, setFromSiteOpen] = useState(() => hasAny(values, FROM_FIELDS));
   const [reverseTrip, setReverseTrip] = useState(false);
 
   if (!isOpen) return null;
+
 
   // The return trip is the to-site trip backwards
   const reversed = (v) => ({
@@ -134,12 +135,45 @@ function Travel({ isOpen, values, onChange }) {
 
   const handleReverseToggle = (reverse) => {
     setReverseTrip(reverse);
-    onChange(reverse ? reversed(values) : EMPTY_FROM_SITE);
+    if (!values.toSiteStart) {
+      console.log('reverse')
+      onChange(reverse ? reversed(sameDayTravel) : EMPTY_FROM_SITE);
+    } else {
+      console.log('here')
+      onChange(reverse ? reversed(values) : EMPTY_FROM_SITE);
+    }
   };
 
   return (
     <div className='main dark-text' style={{ padding: '0' }}>
       {/* One travel type covers both trips, since the entry stores one */}
+      
+
+      {!sameDayTravel && <div className='clock-in-grid' style={{ marginTop: '10px' }}>
+        <label>Travel To Site:</label>
+        <YesNo name='travel-to-site' value={toSiteOpen} onChange={handleToSiteToggle} />
+      </div>}
+      {toSiteOpen && !sameDayTravel && (
+        <TripFields prefix='to-site' values={values} fields={TO_FIELDS} onChange={handleToSiteChange} />
+      )}
+
+      <div className='clock-in-grid' style={{ marginTop: '20px' }}>
+        <label>Travel From Site:</label>
+        <YesNo name='travel-from-site' value={fromSiteOpen} onChange={handleFromSiteToggle} />
+
+        {((fromSiteOpen && toSiteOpen) || (fromSiteOpen && sameDayTravel)) && (
+          <>
+            <label>Return Trip:</label>
+            <YesNo
+              name='return-trip'
+              value={reverseTrip}
+              onChange={handleReverseToggle}
+              yesLabel='Reverse'
+              noLabel='New Trip'
+            />
+          </>
+        )}
+      </div>
       {(toSiteOpen || fromSiteOpen) && (
         <div className='clock-in-grid'>
           <label>Travel Type:</label>
@@ -162,32 +196,6 @@ function Travel({ isOpen, values, onChange }) {
           </span>
         </div>
       )}
-
-      <div className='clock-in-grid' style={{ marginTop: '10px' }}>
-        <label>Travel To Site:</label>
-        <YesNo name='travel-to-site' value={toSiteOpen} onChange={handleToSiteToggle} />
-      </div>
-      {toSiteOpen && (
-        <TripFields prefix='to-site' values={values} fields={TO_FIELDS} onChange={handleToSiteChange} />
-      )}
-
-      <div className='clock-in-grid' style={{ marginTop: '20px' }}>
-        <label>Travel From Site:</label>
-        <YesNo name='travel-from-site' value={fromSiteOpen} onChange={handleFromSiteToggle} />
-
-        {fromSiteOpen && toSiteOpen && (
-          <>
-            <label>Return Trip:</label>
-            <YesNo
-              name='return-trip'
-              value={reverseTrip}
-              onChange={handleReverseToggle}
-              yesLabel='Reverse'
-              noLabel='New Trip'
-            />
-          </>
-        )}
-      </div>
       {fromSiteOpen && (
         <TripFields
           prefix='from-site'

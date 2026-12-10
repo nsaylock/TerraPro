@@ -18,8 +18,9 @@ function checkTrip(name, start, end, miles, time) {
 
 // Reuses the controlled Travel form: it reads and writes travelType plus the
 // to-site and from-site fields.
-function AddTravelForm({ entry, BASE_URL, onSaved, onClose }) {
+function AddTravelForm({ entry, sameDayTravel, BASE_URL, onSaved, onClose }) {
   // Start from whatever the entry already has, so this also edits travel
+  console.log(`Addtravelmodal ${sameDayTravel}`)
   const [values, setValues] = useState({
     travelType: entry.travelType || '',
     toSiteStart: entry.toSiteStart || '',
@@ -89,7 +90,7 @@ function AddTravelForm({ entry, BASE_URL, onSaved, onClose }) {
   return (
     <div style={{ color: 'black' }}>
       <h2 style={{marginLeft: '30%'}}>{hadTravel ? 'Edit Travel' : 'Add Travel'}</h2>
-      <Travel isOpen values={values} onChange={update} />
+      <Travel isOpen values={values} sameDayTravel={sameDayTravel} onChange={update} />
 
       {blocker && <p>{blocker}</p>}
       {error && <p style={{ color: 'crimson' }}>{error}</p>}
@@ -113,10 +114,10 @@ function AddTravelForm({ entry, BASE_URL, onSaved, onClose }) {
 }
 
 // entry: the timesheet entry to add travel to (null = modal closed)
-function AddTravelModal({ entry, BASE_URL, onSaved, onClose }) {
+function AddTravelModal({ entry, sameDayTravel, BASE_URL, onSaved, onClose }) {
   return (
     <Modal isOpen={entry !== null} onClose={onClose}>
-      {entry && <AddTravelForm entry={entry} BASE_URL={BASE_URL} onSaved={onSaved} onClose={onClose} />}
+      {entry && <AddTravelForm entry={entry} sameDayTravel={sameDayTravel} BASE_URL={BASE_URL} onSaved={onSaved} onClose={onClose} />}
     </Modal>
   );
 }

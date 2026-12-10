@@ -27,7 +27,7 @@ function TitleBar({ date, dailyHours }) {
 // One scheduled job. `job` comes from the schedule table, `entry` from the
 // timesheet table. entry is null until the employee clocks in, and job is null
 // for old entries that were created before the schedule existed.
-function JobItem({ isOpen, job, entry, onClockIn, onClockOut, onAddTravel, onDelete, onDevDeleteJob }) {
+function JobItem({ isOpen, job, entry, onClockIn, onClockOut, onAddTravel, onSameDayTravel, reverseTrip, onDelete, onDevDeleteJob }) {
   const [travelOpen, setTravelOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
 
@@ -105,11 +105,11 @@ function JobItem({ isOpen, job, entry, onClockIn, onClockOut, onAddTravel, onDel
           {hasTravel && <p>Time: {entry.totalTravelTime} hrs</p>}
           {/* One button: "Add" until travel is saved, then "Edit". It stays after
               clock out, since clockedIn is still true then. */}
-          {clockedIn && !hasTravel && (
+          {clockedIn && (
             <button
               type='button'
               className='ts-btn btn'
-              onClick={() => onAddTravel(entry)}
+              onClick={() => {onAddTravel(entry), onSameDayTravel(reverseTrip)}}
               >
               Add Travel
             </button>
@@ -212,7 +212,7 @@ function JobItem({ isOpen, job, entry, onClockIn, onClockOut, onAddTravel, onDel
 // ######################################################################
 
 // One day: a title bar plus an item for each job. Each item is { job, entry }.
-function JobCard({ items = [], date, onClockIn, onClockOut, onAddTravel, onDelete, onDevDeleteJob }) {
+function JobCard({ items = [], date, onClockIn, onClockOut, onAddTravel, onSameDayTravel, onDelete, onDevDeleteJob }) {
 
   const pad = (n) => String(n).padStart(2, '0');
   const getToday = () => {
@@ -222,16 +222,25 @@ function JobCard({ items = [], date, onClockIn, onClockOut, onAddTravel, onDelet
   const today = getToday();
 
   const [isOpen, setIsOpen] = useState(date===today?true:false);
-
-  
-  if (items.length === 0) return (
+  let reverseTrip;
+  if (items.length === 0) {
+    return (
     <div className='job-cont-trans'>
       <TitleBar date={date} />
     </div>
     )
+  } else if (items.length > 1) {
+    reverseTrip = {
+      toSiteStart: items[0].entry.toSiteStart,
+      toSiteEnd: items[0].entry.toSiteEnd,
+      milesToSite: items[0].entry.milesToSite,
+      timeToSite: items[0].entry.timeToSite
+    };
+  }
+
+  
 
   const entries = items.map((i) => i.entry).filter(Boolean);
-
   return (
     <div className={`job-container ${isOpen?'open':''}`}>
       <button className='trigger-btn'
@@ -252,6 +261,8 @@ function JobCard({ items = [], date, onClockIn, onClockOut, onAddTravel, onDelet
           onClockIn={onClockIn}
           onClockOut={onClockOut}
           onAddTravel={onAddTravel}
+          onSameDayTravel={onSameDayTravel}
+          reverseTrip={reverseTrip}
           onDelete={onDelete}
           onDevDeleteJob={onDevDeleteJob}
         />

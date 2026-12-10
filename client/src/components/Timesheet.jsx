@@ -40,7 +40,7 @@ function Timesheet({ BASE_URL, employeeId = 276067 }) {
   const [clockInJob, setClockInJob] = useState(null); // schedule row being clocked in to
   const [clockOutItem, setClockOutItem] = useState(null); // { entry, job } being clocked out
   const [travelEntry, setTravelEntry] = useState(null); // timesheet entry getting travel
-
+  const [reverseTrip, setReverseTrip] = useState(null);
   const weekDates = useMemo(() => getWeekDates(seek), [seek]);
   const start = weekDates[0];
   const end = weekDates[6];
@@ -142,7 +142,7 @@ function Timesheet({ BASE_URL, employeeId = 276067 }) {
   };
 
   const loading = schedule === null || timesheet === null;
-
+ 
   return (
     <div className='ts-main'>
       <nav className='ts-seek'>
@@ -164,6 +164,7 @@ function Timesheet({ BASE_URL, employeeId = 276067 }) {
             date={date}
             onClockIn={setClockInJob}
             onClockOut={(entry, job) => setClockOutItem({ entry, job })}
+            onSameDayTravel={setReverseTrip}
             onAddTravel={setTravelEntry}
             onDelete={handleDelete}
             onDevDeleteJob={handleDevDeleteJob}
@@ -185,6 +186,7 @@ function Timesheet({ BASE_URL, employeeId = 276067 }) {
       />
       <AddTravelModal
         entry={travelEntry}
+        sameDayTravel={reverseTrip}
         BASE_URL={BASE_URL}
         onSaved={handleTravelSaved}
         onClose={() => setTravelEntry(null)}

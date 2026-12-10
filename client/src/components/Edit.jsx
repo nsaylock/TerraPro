@@ -76,6 +76,7 @@ function Edit({editOpen, job, entry, onClose}) {
             <TimeSelector header='Start Time'
               pullTimeInteger={(end)=>handleTimeChange('end', end)}
               initialTime={time.end}/>
+              {console.log(time.end)}
             <label>Hours:</label>
             <label>{calculateHours(time.start, time.end)}</label>
 

@@ -81,7 +81,7 @@
   display: grid;
   grid-template-rows: 0fr;
   z-index: 50;
-  transition: grid-template-rows 500ms cubic-bezier(0.70, 1, 0.5, 1);
+  transition: grid-template-rows 300ms cubic-bezier(0.70, 1, 0.5, 1);
 }
 
 .job-container.open .hac {
