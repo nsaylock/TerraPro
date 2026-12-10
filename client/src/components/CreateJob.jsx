@@ -2,10 +2,12 @@ import { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DateSelector from './DateSelector';
 import TimeSelector from './TimeSelector';
+import SearchSelect from './SearchSelect';
 
 const ROLES = ['Concrete Testing', 'Rebar Inspection', 'Soils Testing', 'Asphalt Testing'];
 const SAMPLE_TYPES = ['4"x8" Cylinder', '6"x12" Cylinder', 'Grout Cube'];
 const EMPLOYEES = [{ id: 276067, name: 'Nick Saylock' }]; // TODO: load from the server
+const lightText = {color: 'var(--text)'};
 
 const INITIAL_FORM = {
   assignedEmployee: '', // '' = nobody chosen yet (matches the select's placeholder option)
@@ -28,6 +30,7 @@ function CreateJob({ BASE_URL }) {
   const navigate = useNavigate();
   const [form, setForm] = useState(INITIAL_FORM);
   const [projectsList, setProjectsList] = useState(null);
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
@@ -115,26 +118,39 @@ function CreateJob({ BASE_URL }) {
     }
   };
 
+  const handleSelectedProject = (selectedProject) => {
+    // TODO: recognized when a project was not selected from the
+    // SearchSelect and prompt user to add to project database
+    update({['projectNumber']: selectedProject.number});
+    update({['projectName']: selectedProject.name});
+    update({['location']: selectedProject.location});
+    // May need to generate report number here
+  }
+
+  
+  if (!projectsList) return <p>Loading. . .</p>
+
   return (
     <div style={{ color: 'black', padding: '1rem' }}>
-      <h1>Create New Job</h1>
+      <h1 style={lightText}>Create New Job</h1>
 
       <div className='clock-in-grid'>
-        <label>Date:</label>
+        <label style={lightText}>Date:</label>
         <DateSelector pullDateString={handleDate} allowEdit={true} />
 
-        <label>Time Needed:</label>
+        <label style={lightText}>Time Needed:</label>
         <TimeSelector header='Time Needed' pullTimeInteger={handleTimeNeeded} />
-        <label>Project #:</label>
-        <input className='white-box' type='text' value={form.projectNumber} onChange={onField('projectNumber')} />
+        <label style={lightText}>Project #:</label>
+        
+        <SearchSelect list={projectsList} onSelect={handleSelectedProject}/>
 
-        <span style={{ display: 'inline-block' }}><label>Job Name:</label></span>
+        <span style={{ display: 'inline-block' }}><label style={lightText}>Job Name:</label></span>
         <input className='white-box' type='text' value={form.projectName} onChange={onField('projectName')} />
 
-        <label>Report #:</label>
+        <label style={lightText}>Report #:</label>
         <input className='white-box' type='text' value={form.reportNumber} onChange={onField('reportNumber')} />
 
-        <span style={{ display: 'inline-block' }}><label>Role:</label></span>
+        <span style={{ display: 'inline-block' }}><label style={lightText}>Role:</label></span>
         <select className='white-box' name='role' value={form.role} onChange={onField('role')}>
           <option value='' style={{ color: 'rgba(0,0,0,0.5)' }}>Select Role</option>
           {ROLES.map((role) => (
@@ -142,16 +158,16 @@ function CreateJob({ BASE_URL }) {
           ))}
         </select>
 
-        <label>Task:</label>
+        <label style={lightText}>Task:</label>
         <input className='white-box' type='text' value={form.task} onChange={onField('task')} />
 
-        <label>Location:</label>
+        <label style={lightText}>Location:</label>
         <input className='white-box' type='text' value={form.location} onChange={onField('location')} />
 
-        <label>Description:</label>
+        <label style={lightText}>Description:</label>
         <input className='white-box' type='text' value={form.description} onChange={onField('description')} />
 
-        <label>Assign Employee:</label>
+        <label style={lightText}>Assign Employee:</label>
         <select
           className='white-box'
           name='assign-employee'
@@ -168,20 +184,20 @@ function CreateJob({ BASE_URL }) {
         {/* Samples only apply to concrete testing */}
         {isConcrete && (
           <>
-            <label>Cubic Yards:</label>
+            <label style={lightText}>Cubic Yards:</label>
             <input type='number' min='1' step='1' placeholder='Estimated CY'
               className='white-box'
               value={form.cubicYards}
               onChange={onField('cubicYards')} />
         
-            <label>Sample Type:</label>
+            <label style={lightText}>Sample Type:</label>
             <select className='white-box' value={form.sampleType} onChange={onField('sampleType')}>
               {SAMPLE_TYPES.map((type) => (
                 <option key={type} value={type}>{type}</option>
               ))}
             </select>
 
-            <label>Sets:</label>
+            <label style={lightText}>Sets:</label>
             <input
               className='white-box'
               type='number'
@@ -192,7 +208,7 @@ function CreateJob({ BASE_URL }) {
               onChange={onField('sets')}
             />
 
-            <label>Set Size:</label>
+            <label style={lightText}>Set Size:</label>
             <input
               className='white-box'
               type='number'

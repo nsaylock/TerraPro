@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Modal from './Modal';
+import Edit from './Edit.jsx';
 import { getUIDate, getDayOfWeek, getTimeDisplay } from '../utils/dateTime';
 import { getEntryHours, sumHours } from '../utils/hours';
 import '../css/JobCard.css';
@@ -20,23 +21,28 @@ function TitleBar({ date, dailyHours }) {
   );
 }
 
+// ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+// ######################################################################
+
 // One scheduled job. `job` comes from the schedule table, `entry` from the
 // timesheet table. entry is null until the employee clocks in, and job is null
 // for old entries that were created before the schedule existed.
-function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onDelete, onDevDeleteJob }) {
+function JobItem({ isOpen, job, entry, onClockIn, onClockOut, onAddTravel, onDelete, onDevDeleteJob }) {
   const [travelOpen, setTravelOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
 
   const info = job ?? entry; // fields both tables share
   const clockedIn = entry !== null;
   const clockedOut = clockedIn && Number(entry.endTime) !== 0;
-  const hasTravel = clockedIn && Boolean(entry.travelType);
   // A trip counts if it has a location or any mileage/time
-  const hasToSite = hasTravel && Boolean(entry.toSiteStart || entry.toSiteEnd || entry.milesToSite || entry.timeToSite);
-  const hasReturn = hasTravel && Boolean(entry.fromSiteStart || entry.fromSiteEnd || entry.milesFromSite || entry.timeFromSite);
+  const hasToSite = Boolean(entry?.toSiteStart || entry?.toSiteEnd || entry?.milesToSite || entry?.timeToSite) ?? false;
+  const hasReturn = Boolean(entry?.fromSiteStart || entry?.fromSiteEnd || entry?.milesFromSite || entry?.timeFromSite);
+  const hasTravel = clockedIn && (hasToSite || hasReturn);
+
   const hours = clockedIn ? getEntryHours(entry) : 0;
 
   return (
-    <div className='job-details'>
+    <div className='job-details' aria-hidden={!isOpen}>
       {clockedIn && <p className='job-hrs'>{hours}</p>}
       <div className='job-grid'>
         <div className='job-info-col'>
@@ -47,7 +53,7 @@ function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onDelete, onD
           {info.task && <p>Task: {info.task}</p>}
           {job?.location && <p>Location: {job.location}</p>}
           {job?.description && <p>{job.description}</p>}
-          {job?.cubicYards && <p>{job.cubicYards} CY</p>}
+          {job?.cubicYards !== 0 && <p>{job.cubicYards} CY</p>}
           {job?.sampleType && <p>{job.sampleType}</p>}
           {job?.sets && <p style={{display: 'inline'}}>{job.sets}</p>}
           {job?.setSize && <p style={{display:'inline'}}>({job.setSize})</p>}
@@ -91,21 +97,21 @@ function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onDelete, onD
 
         <div className='job-info-col'>
           <h3 className='col-header'>Travel</h3>
-          <p>
-            {hasTravel ? entry.travelType : 'None'}
-            
-          </p>
+          {hasTravel ? <p>{entry.travelType}</p> : <p>None</p>}
+          {hasToSite && !hasReturn && <p>To Site</p>}
+          {!hasToSite && hasReturn && <p>From Site</p>}
+          {hasToSite && hasReturn && <p>Round Trip</p>}
           {hasTravel && <p>Mileage: {entry.totalMiles} mi</p>}
           {hasTravel && <p>Time: {entry.totalTravelTime} hrs</p>}
           {/* One button: "Add" until travel is saved, then "Edit". It stays after
               clock out, since clockedIn is still true then. */}
-          {clockedIn && (
+          {clockedIn && !hasTravel && (
             <button
               type='button'
-              className={hasTravel ? 'ts-btn yellow' : 'ts-btn btn'}
+              className='ts-btn btn'
               onClick={() => onAddTravel(entry)}
-            >
-              {hasTravel ? 'Edit Travel' : 'Add Travel'}
+              >
+              Add Travel
             </button>
           )}
           {hasTravel && (
@@ -124,13 +130,17 @@ function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onDelete, onD
           >
             Report
           </button>
+
           <button
             type='button'
             className='ts-btn yellow'
-            onClick={() => alert("Can't edit yet")}
+            onClick={()=>setEditOpen(true)}
           >
             Edit
           </button>
+
+          {clockedIn && <Edit editOpen={editOpen} job={job} entry={entry} onClose={()=>setEditOpen(false)}/>}
+
           {clockedIn && (
             <button
               type='button'
@@ -198,8 +208,22 @@ function JobItem({ job, entry, onClockIn, onClockOut, onAddTravel, onDelete, onD
   );
 }
 
+// ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+// ######################################################################
+
 // One day: a title bar plus an item for each job. Each item is { job, entry }.
 function JobCard({ items = [], date, onClockIn, onClockOut, onAddTravel, onDelete, onDevDeleteJob }) {
+
+  const pad = (n) => String(n).padStart(2, '0');
+  const getToday = () => {
+    const now = new Date();
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  };
+  const today = getToday();
+
+  const [isOpen, setIsOpen] = useState(date===today?true:false);
+
+  
   if (items.length === 0) return (
     <div className='job-cont-trans'>
       <TitleBar date={date} />
@@ -209,11 +233,20 @@ function JobCard({ items = [], date, onClockIn, onClockOut, onAddTravel, onDelet
   const entries = items.map((i) => i.entry).filter(Boolean);
 
   return (
-    <div className='job-container'>
+    <div className={`job-container ${isOpen?'open':''}`}>
+      <button className='trigger-btn'
+        onClick={()=>setIsOpen(isOpen ? false:true)}
+        aria-expanded={isOpen}
+        tabIndex={isOpen ? -1 : 0}
+        ></button>
       <TitleBar date={date} dailyHours={sumHours(entries)} />
+    <div className='hac' aria-hidden={!isOpen}>
+    <div className='hai'>
+
       {items.map(({ job, entry }) => (
         <JobItem
           key={job ? `job-${job.id}` : `entry-${entry.id}`}
+          isOpen={isOpen}
           job={job}
           entry={entry}
           onClockIn={onClockIn}
@@ -223,6 +256,8 @@ function JobCard({ items = [], date, onClockIn, onClockOut, onAddTravel, onDelet
           onDevDeleteJob={onDevDeleteJob}
         />
       ))}
+    </div>
+    </div>
     </div>
   );
 }

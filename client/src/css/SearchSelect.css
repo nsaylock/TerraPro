@@ -1,0 +1,9 @@
+.drop-down{
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  top: 30px;
+  background-color: var(--accent);
+  padding: 10px;
+}

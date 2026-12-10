@@ -62,21 +62,7 @@
   display: inline;
 }
 
-.clock-in-grid {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-  justify-content: center;
-  row-gap: 5px;
-}
 
-.clock-in-grid > :nth-child(odd) {
-  justify-self: end;
-  margin-right: 10px;
-}
-
-.clock-in-grid > :nth-child(even) {
-  justify-self: start;
-}
 
 .main-clock-out {
   color: var(--text);

@@ -73,7 +73,7 @@ function ProjectData({ BASE_URL }) {
       if (!response.ok) {
         throw new Error(data.error || 'Failed to add new project to database | 10udj2');
       }
-      setProjectList((prev)=>({...prev, data}));
+      setProjectList((prev)=>[...prev, data]);
     } catch (err) {
       console.error(err.message);
       setError(err.message);
@@ -114,14 +114,29 @@ function ProjectData({ BASE_URL }) {
 
       <div style={{width: '100vw', position: 'fixed', left: '0', marginTop: '20px'}}>
         <div className='project-data-grid'>
-          <p>Project #</p>
-          <p>Project Name</p>
-          <p>Location</p>
-          <p>Client</p>
-          <p>Contractor</p>
-          <p>GC</p>
-          <p>Contact</p>
-          <p>Email</p>
+          <div className='pd-item'>
+            <p>Project #</p>
+            </div>
+            <div className='pd-item'>
+            <p>Project Name</p>
+            </div>
+            <div className='pd-item'>
+            <p>Location</p>
+            </div><div className='pd-item'>
+            <p>Client</p>
+            </div>
+            <div className='pd-item'>
+            <p>Contractor</p>
+            </div>
+            <div className='pd-item'>
+            <p>GC</p>
+            </div>
+            <div className='pd-item'>
+            <p>Contact</p>
+            </div>
+            <div className='pd-item'>
+            <p>Email</p>
+            </div>
           
         </div>
         {error && <p>Error: {error}</p>}
@@ -129,14 +144,29 @@ function ProjectData({ BASE_URL }) {
         {!loading ? (
           projectList.map((project)=>(
             <div key={project.id} className='project-data-grid'>
+              <div className='pd-item'>
               <p>{project.number}</p>
+              </div>
+              <div className='pd-item'>
               <p>{project.name}</p>
+              </div>
+              <div className='pd-item'>
               <p>{project.location}</p>
+              </div><div className='pd-item'>
               <p>{project.client}</p>
+              </div>
+              <div className='pd-item'>
               <p>{project.contractor}</p>
+              </div>
+              <div className='pd-item'>
               <p>{project.gc}</p>
+              </div>
+              <div className='pd-item'>
               <p>{project.contact}</p>
+              </div>
+              <div className='pd-item'>
               <p>{project.email}</p>
+              </div>
             </div>
           ))
         ):(

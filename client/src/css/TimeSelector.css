@@ -66,8 +66,3 @@
   transform: scale(1.2);
 }
 
-.date-edit-grid {
-  display: grid;
-  grid-template-columns: 2rem 1rem 2rem 1rem 2rem;
-  row-gap: 0.5rem;
-}
